@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="vi"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HM2 ONE</title>
+<meta name="apple-mobile-web-app-title" content="HM2 ONE">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1e5fe1">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<style>
+body{margin:0;min-height:100vh;font-family:-apple-system,system-ui,sans-serif;background:linear-gradient(180deg,#55bef9,#1e5fe1);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center}
+.c{padding:28px;max-width:360px}
+img{width:110px;height:110px;border-radius:26px;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+h1{font-size:30px;margin:18px 0 6px}
+p{opacity:.92;line-height:1.5;font-size:16px}
+a.b{display:block;margin:22px 0 10px;padding:16px;border-radius:30px;background:#fff;color:#1e5fe1;font-weight:700;font-size:18px;text-decoration:none}
+.s{font-size:14px;background:rgba(255,255,255,.15);border-radius:16px;padding:12px 14px;text-align:left}
+</style></head><body><div class="c">
+<img src="apple-touch-icon.png" alt="HM2 ONE">
+<h1>HM2 ONE</h1>
+<p>Dai-ichi Life Hoàng Mai 2</p>
+<a class="b" id="go" href="https://script.google.com/macros/s/AKfycbzIC-jWyYtrJ0llLv3HEZb-I2PAMJFWDn2RZ6kHZwwMOrHWW662u4qw6Dd7LN1djWy1pA/exec?app=trangchu">Mở HM2 ONE</a>
+<div class="s" id="hd"><b>Đưa ra màn hình chính:</b><br>iPhone (Safari): bấm nút Chia sẻ → Thêm vào MH chính → Thêm.<br>Android (Chrome): bấm 3 chấm → Thêm vào màn hình chính.</div>
+</div>
+<script>
+var A=document.getElementById('go').href;
+var sa=window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;
+if(sa){location.replace(A);}
+</script>
+</body></html>
