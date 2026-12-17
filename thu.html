@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HM2 ONE</title>
+<meta name="apple-mobile-web-app-title" content="HM2 ONE">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1e5fe1">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:-apple-system,system-ui,sans-serif;background:linear-gradient(180deg,#55bef9,#1e5fe1);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center}
+.c{padding:28px 22px 120px;max-width:380px;width:100%}
+img.lg{width:104px;height:104px;border-radius:26px;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+h1{font-size:28px;margin:16px 0 4px}
+p{opacity:.92;line-height:1.5;font-size:15px;margin:6px 0}
+.b{display:block;width:100%;margin:18px 0 10px;padding:16px;border:0;border-radius:30px;background:#fff;color:#1e5fe1;font-weight:700;font-size:18px;text-decoration:none;cursor:pointer;font-family:inherit}
+.b.phu{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.6);font-size:16px;padding:13px}
+.s{font-size:15px;background:#fff;color:#0d1b3a;border-radius:18px;padding:14px 16px;text-align:left;margin-top:14px;line-height:1.5}
+.s b.t{display:block;font-size:16px;margin-bottom:6px}
+.s ol{margin:0;padding-left:22px}
+.s li{margin:4px 0}
+.k{display:inline-block;border:1px solid #c7d3ea;border-radius:7px;padding:0 6px;background:#f2f6fd;font-weight:700}
+.ok{font-size:15px;background:rgba(255,255,255,.2);border-radius:16px;padding:12px 14px;margin-top:12px}
+.mui{position:fixed;left:0;right:0;display:flex;flex-direction:column;align-items:center;pointer-events:none;animation:nhun 1.1s ease-in-out infinite}
+.mui.duoi{bottom:6px}
+.mui.tren{top:6px;right:10px;left:auto;align-items:flex-end}
+.mui span{background:#ffd84d;color:#0d1b3a;font-weight:800;font-size:14px;border-radius:12px;padding:6px 12px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.mui svg{width:44px;height:44px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))}
+@keyframes nhun{50%{transform:translateY(8px)}}
+.mui.tren{animation-name:nhun2}@keyframes nhun2{50%{transform:translateY(-6px)}}
+[hidden]{display:none!important}
+</style></head><body><div class="c">
+<img class="lg" src="apple-touch-icon.png" alt="HM2 ONE">
+<h1>HM2 ONE</h1>
+<p>Dai-ichi Life Hoàng Mai 2</p>
+<div id="khu"></div>
+<a class="b" id="go" href="https://script.google.com/macros/s/AKfycbzIC-jWyYtrJ0llLv3HEZb-I2PAMJFWDn2RZ6kHZwwMOrHWW662u4qw6Dd7LN1djWy1pA/exec?app=trangchu">Mở HM2 ONE</a>
+</div>
+<div class="mui duoi" id="mDuoi" hidden><span>Nút Chia sẻ ở dưới đây</span><svg viewBox="0 0 24 24" fill="#ffd84d" stroke="#0d1b3a" stroke-width="1"><path d="M12 22 4 13h5V3h6v10h5z"/></svg></div>
+<div class="mui tren" id="mTren" hidden><svg viewBox="0 0 24 24" fill="#ffd84d" stroke="#0d1b3a" stroke-width="1"><path d="M12 2 20 11h-5v10H9V11H4z"/></svg><span>Bấm ••• ở đây</span></div>
+<script>
+var A=document.getElementById('go').href;
+var sa=window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;
+if(sa){location.replace(A);}
+var q=new URLSearchParams(location.search),ua=navigator.userAgent,gia=q.get('gia')||'';
+var ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),adr=/Android/i.test(ua);
+var app=/Zalo|FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|TikTok|musical_ly|; wv\)/i.test(ua);
+var ngoai=/CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
+if(gia){ios=gia.indexOf('ios')===0;adr=gia.indexOf('android')===0;app=/zalo/.test(gia);ngoai=false}
+var hd=q.get('hd')||(ios?'ios':adr?'android':'');
+var tenApp=/Zalo/i.test(ua)||/zalo/.test(gia)?'Zalo':/FBAN|FBAV|FB_IAB/i.test(ua)?'Facebook':/Messenger/i.test(ua)?'Messenger':'app này';
+var K=document.getElementById('khu'),ev=null;
+function ve(h){K.innerHTML=h}
+var LINK=location.origin+location.pathname;
+function chepLink(){var u=LINK+'?hd='+hd;try{navigator.clipboard.writeText(u).then(function(){alert('Đã chép link. Mở trình duyệt, dán link vào ô địa chỉ.')},function(){prompt('Chép link này:',u)})}catch(e){prompt('Chép link này:',u)}}
+function iosHuong(){
+  if(app||ngoai){
+    document.getElementById('mTren').hidden=!app;
+    ve('<div class="s"><b class="t">Bước 1: mở bằng Safari</b>Bạn đang mở trong '+(ngoai?'trình duyệt khác':tenApp)+'. iPhone chỉ thêm ra màn hình chính được trong <b>Safari</b>.<ol><li>Bấm <span class="k">•••</span> ở góc trên bên phải</li><li>Chọn <b>“Mở bằng trình duyệt”</b> (hoặc “Mở trong Safari”)</li></ol></div><button class="b phu" type="button" onclick="chepLink()">Không thấy? Chép link để dán vào Safari</button>');
+    return}
+  document.getElementById('mDuoi').hidden=false;
+  ve('<div class="s"><b class="t">Thêm HM2 ONE vào màn hình chính</b><ol><li>Bấm nút <b>Chia sẻ</b> <span class="k">⬆</span> ở thanh dưới cùng (nếu không thấy, bấm <span class="k">•••</span> rồi chọn Chia sẻ)</li><li>Kéo xuống, chọn <b>“Thêm vào MH chính”</b></li><li>Bấm <b>Thêm</b> ở góc trên. Xong!</li></ol></div>');
+}
+function adrHuong(){
+  if(app){
+    var it='intent://'+location.host+location.pathname+'?hd=android#Intent;scheme=https;package=com.android.chrome;end';
+    ve('<div class="s"><b class="t">Bước 1: mở bằng Chrome</b>Bạn đang mở trong '+tenApp+', nơi này không cài được app.</div><a class="b" href="'+it+'">Mở bằng Chrome</a><div class="ok">Nếu nút trên không mở: bấm <b>•••</b> góc trên bên phải → <b>Mở bằng trình duyệt</b>.</div><button class="b phu" type="button" onclick="chepLink()">Chép link để dán vào Chrome</button>');
+    document.getElementById('mTren').hidden=false;return}
+  if(ev){ve('<button class="b" type="button" id="cai">⬇ Cài HM2 ONE vào màn hình chính</button><p>Bấm nút trên rồi chọn <b>Cài đặt</b>. Icon HM2 ONE sẽ hiện ngay trên màn hình chính.</p>');
+    document.getElementById('cai').onclick=function(){ev.prompt();ev.userChoice.then(function(r){if(r&&r.outcome==='accepted')xong();ev=null})};return}
+  ve('<div class="s"><b class="t">Thêm HM2 ONE vào màn hình chính</b><ol><li>Bấm menu <span class="k">⋮</span> ở góc trên bên phải của Chrome</li><li>Chọn <b>“Thêm vào màn hình chính”</b> hoặc <b>“Cài đặt ứng dụng”</b></li><li>Bấm <b>Cài đặt</b> / <b>Thêm</b>. Xong!</li></ol></div>');
+}
+function xong(){ve('<div class="ok">✅ Đã thêm HM2 ONE. Lần sau bạn mở bằng icon trên màn hình chính.</div>')}
+function chay(){if(sa)return;if(hd==='ios')iosHuong();else if(hd==='android')adrHuong();else ve('<div class="s"><b class="t">Đưa ra màn hình chính</b>iPhone (Safari): bấm nút Chia sẻ → Thêm vào MH chính → Thêm.<br>Android (Chrome): bấm ⋮ → Thêm vào màn hình chính.</div>')}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;if(hd==='android'||(!ios&&!hd))adrHuong()});
+window.addEventListener('appinstalled',xong);
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
+chay();
+</script>
+</body></html>
