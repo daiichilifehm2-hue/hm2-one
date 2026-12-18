@@ -49,6 +49,18 @@ body.mo{overflow:hidden;background:#1e5fe1}
 <div class="mui tren" id="mTren" hidden><svg viewBox="0 0 24 24" fill="#ffd84d" stroke="#0d1b3a" stroke-width="1"><path d="M12 2 20 11h-5v10H9V11H4z"/></svg><span>Bấm ••• ở đây</span></div>
 <script>
 var A=document.getElementById('go').href;
+/* v3 (18/12/2026): nhớ đăng nhập + đã xem hướng dẫn ngay trên trang này (bộ nhớ của trang chính, iPhone không xoá như bộ nhớ khung app) */
+var KL='hm2one_luu';
+function docL(){try{return JSON.parse(localStorage.getItem(KL)||'null')||{}}catch(e){return {}}}
+function ghiL(L){try{localStorage.setItem(KL,JSON.stringify(L))}catch(e){}}
+var q0=new URLSearchParams(location.search);
+window.addEventListener('message',function(e){
+  var f=document.getElementById('khung');if(!f||!e.source||!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin))return;
+  var ok=false;try{var w=e.source;for(var i=0;i<4&&w&&!ok;i++){ok=w===f.contentWindow;if(w===w.parent)break;w=w.parent}}catch(x){}if(!ok)return;
+  var d=e.data;if(!d||d.hm2one!==1)return;var L=docL();
+  if(d.lenh==='hoi'){e.source.postMessage({hm2one:1,lenh:'tra',ma:L.ma||'',tk:L.tk||'',intro:L.intro?1:0},e.origin);return}
+  if(d.lenh==='luu'){if(typeof d.ma==='string')L.ma=d.ma.replace(/\D/g,'').slice(0,9);if(typeof d.tk==='string')L.tk=d.tk.slice(0,300);if(d.intro)L.intro=1;if(L.ma)L.da=1;ghiL(L)}
+});
 var sa=window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;
 function moApp(){if(document.getElementById('khung'))return false;
   var u=A,t=new URLSearchParams(location.search).get('thu');if(t&&/^[a-z]+$/.test(t))u+='&thu='+t;
@@ -57,7 +69,7 @@ function moApp(){if(document.getElementById('khung'))return false;
   var f=document.createElement('iframe');f.id='khung';f.title='HM2 ONE';
   f.setAttribute('allow','web-share; clipboard-write; clipboard-read; fullscreen; camera; microphone; geolocation; autoplay');
   f.setAttribute('allowfullscreen','');f.src=u;f.onload=function(){c.hidden=true};document.body.appendChild(f);return false}
-if(sa||new URLSearchParams(location.search).get('mo')==='1'){moApp();}
+if(sa||q0.get('mo')==='1'||docL().da){moApp();}
 var q=new URLSearchParams(location.search),ua=navigator.userAgent,gia=q.get('gia')||'';
 var ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),adr=/Android/i.test(ua);
 var app=/Zalo|FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|TikTok|musical_ly|; wv\)/i.test(ua);
@@ -87,7 +99,7 @@ function adrHuong(){
   ve('<div class="s"><b class="t">Thêm HM2 ONE vào màn hình chính</b><ol><li>Bấm menu <span class="k">⋮</span> ở góc trên bên phải của Chrome</li><li>Chọn <b>“Thêm vào màn hình chính”</b> hoặc <b>“Cài đặt ứng dụng”</b></li><li>Bấm <b>Cài đặt</b> / <b>Thêm</b>. Xong!</li></ol></div>');
 }
 function xong(){ve('<div class="ok">✅ Đã thêm HM2 ONE. Lần sau bạn mở bằng icon trên màn hình chính.</div>')}
-function chay(){if(sa)return;if(hd==='ios')iosHuong();else if(hd==='android')adrHuong();else ve('<div class="s"><b class="t">Đưa ra màn hình chính</b>iPhone (Safari): bấm nút Chia sẻ → Thêm vào MH chính → Thêm.<br>Android (Chrome): bấm ⋮ → Thêm vào màn hình chính.</div>')}
+function chay(){if(sa||docL().da)return;if(hd==='ios')iosHuong();else if(hd==='android')adrHuong();else ve('<div class="s"><b class="t">Đưa ra màn hình chính</b>iPhone (Safari): bấm nút Chia sẻ → Thêm vào MH chính → Thêm.<br>Android (Chrome): bấm ⋮ → Thêm vào màn hình chính.</div>')}
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;if(hd==='android'||(!ios&&!hd))adrHuong()});
 window.addEventListener('appinstalled',xong);
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
