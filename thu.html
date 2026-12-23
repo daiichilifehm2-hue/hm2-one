@@ -49,18 +49,44 @@ body.mo{overflow:hidden;background:#1e5fe1}
 <div class="mui tren" id="mTren" hidden><svg viewBox="0 0 24 24" fill="#ffd84d" stroke="#0d1b3a" stroke-width="1"><path d="M12 2 20 11h-5v10H9V11H4z"/></svg><span>Bấm ••• ở đây</span></div>
 <script>
 var A=document.getElementById('go').href;
-/* thu.html v4 (23/12/2026): giống hệt index.html v3 (có nhớ đăng nhập), chỉ khác: manifest-thu.json, và khi mở kèm ?hd= (từ nút iPhone/Android ở phần giới thiệu) thì hiện hướng dẫn thêm ra màn hình chính thay vì tự mở app. Giữ manifest-thu.json để các icon đã thêm từ thu.html vẫn mở đúng trang này. Trước đây thu.html là cầu nối cũ không nhớ gì nên mỗi lần mở lại phải nhập MSTV. */
+/* thu.html v5 (23/12/2026): xem ghi chú v5 bên dưới. Trước đó v4 (23/12/2026): giống hệt index.html v3 (có nhớ đăng nhập), chỉ khác: manifest-thu.json, và khi mở kèm ?hd= (từ nút iPhone/Android ở phần giới thiệu) thì hiện hướng dẫn thêm ra màn hình chính thay vì tự mở app. Giữ manifest-thu.json để các icon đã thêm từ thu.html vẫn mở đúng trang này. Trước đây thu.html là cầu nối cũ không nhớ gì nên mỗi lần mở lại phải nhập MSTV. */
 /* v3 (18/12/2026): nhớ đăng nhập + đã xem hướng dẫn ngay trên trang này (bộ nhớ của trang chính, iPhone không xoá như bộ nhớ khung app) */
-var KL='hm2one_luu';
-function docL(){try{return JSON.parse(localStorage.getItem(KL)||'null')||{}}catch(e){return {}}}
-function ghiL(L){try{localStorage.setItem(KL,JSON.stringify(L))}catch(e){}}
-var q0=new URLSearchParams(location.search);
+/* v5 (23/12/2026): giống bản trước, thêm 2 việc, không đổi cách mở app:
+   1) Nhớ dự phòng trong IndexedDB của chính trang này (chỉ nằm trên máy, không gửi đi đâu): bộ nhớ chính mất thì lấy lại từ đây.
+   2) Dòng kiểm tra ngắn ở đáy màn hình, không lộ MSTV, PIN hay phiên: hiện khi app hỏi mà trang không nhớ gì, khi phải lấy từ bản dự phòng, khi app không liên lạc được sau 6 giây, khi trang bị mở 2 lần liền, hoặc khi mở kèm ?kiemtra=1. Tự ẩn sau 15 giây. */
+/* v6 (23/12/2026): thêm giữ bản sao số trang chủ của người đang đăng nhập (hm2one_snap, chỉ trên máy) để app mở là thấy số ngay; Đổi người hoặc hết phiên thì xoá. */
+var KS='hm2one_snap',KL='hm2one_luu',KC='hm2one_kt',LG=true,PH={hoi:0,luu:0,tc:0,ly:'',kt:0},T0=Date.now(),IDB=null,IDBL=null,IDBok=null;
+function idbMo(cb){if(IDB)return cb(IDB);try{var r=indexedDB.open('hm2one',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv')};r.onsuccess=function(){IDB=r.result;cb(IDB)};r.onerror=function(){IDBok=false;cb(null)}}catch(e){IDBok=false;cb(null)}}
+function idbDoc(cb){idbMo(function(db){if(!db)return cb(null);try{var q=db.transaction('kv','readonly').objectStore('kv').get('luu');q.onsuccess=function(){IDBok=true;cb(q.result||null)};q.onerror=function(){IDBok=false;cb(null)}}catch(e){IDBok=false;cb(null)}})}
+function idbGhi(L){var o={ma:L.ma||'',tk:L.tk||'',intro:L.intro?1:0,t:Date.now()};idbMo(function(db){if(!db)return;try{var tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(o,'luu');tx.oncomplete=function(){IDBok=true;IDBL=o};tx.onerror=function(){IDBok=false}}catch(e){IDBok=false}})}
+function docL(){var L={};try{L=JSON.parse(localStorage.getItem(KL)||'null')||{}}catch(e){LG=false}
+  if(!L.ma&&IDBL&&IDBL.ma){L.ma=IDBL.ma;L.tk=IDBL.tk||'';if(IDBL.intro)L.intro=1;L.da=1;L.du=1}return L}
+function ghiL(L){var s,ok=true;delete L.du;try{s=JSON.stringify(L);localStorage.setItem(KL,s);ok=localStorage.getItem(KL)===s}catch(e){ok=false}LG=ok;idbGhi(L);return ok}
+function snDoc(){try{return JSON.parse(localStorage.getItem(KS)||'null')}catch(e){return null}}
+function snXoa(){try{localStorage.removeItem(KS)}catch(e){}}
+function kt(){try{return JSON.parse(localStorage.getItem(KC)||'null')||{}}catch(e){return {}}}
+function ktGhi(o){var K=kt();for(var k in o)K[k]=o[k];try{localStorage.setItem(KC,JSON.stringify(K))}catch(e){}}
+var LAN=(function(){var K=kt(),a=(K.lan||[]).filter(function(t){return T0-t<60000});a.push(T0);ktGhi({lan:a.slice(-6)});return a.filter(function(t){return T0-t<5000}).length})();
+function gio(t){if(!t)return 'chưa có';var d=new Date(t),p=function(n){return (n<10?'0':'')+n};return p(d.getHours())+':'+p(d.getMinutes())+' '+p(d.getDate())+'/'+p(d.getMonth()+1)}
+var ktHen=0;
+function veKT(luon){var b=document.getElementById('ktCN');if(!b){b=document.createElement('div');b.id='ktCN';document.body.appendChild(b)}
+  var L={};try{L=JSON.parse(localStorage.getItem(KL)||'null')||{}}catch(e){}var K=kt(),x=snDoc(),ly={'chưa có khung':'c','không thuộc khung':'k'}[PH.ly]||(PH.ly?'n':'');
+  if(KTL){b.style.cssText='position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:80;background:rgba(10,20,50,.82);color:#fff;font:11.5px/1.45 -apple-system,system-ui,sans-serif;border-radius:10px;padding:7px 10px;pointer-events:none;text-align:left';
+    b.textContent='Kiểm tra cầu nối v6 · '+(sa?'mở dạng app':'mở trong trình duyệt')+' · bộ nhớ: '+(LG?'ghi được':'LỖI')+', '+(L.ma?'có MSTV':'không MSTV')+(L.tk?', có phiên':'')+' · dự phòng: '+(IDBok===false?'LỖI':IDBL&&IDBL.ma?'có MSTV':'trống')+' · bản sao số: '+(x&&x.s?Math.round(x.s.length/1024)+'KB '+gio(x.t):'chưa có')+' · lưu gần nhất: '+gio(K.t)+(K.t?(K.m?' (có MSTV':' (không MSTV')+(K.ok?')':', ghi lỗi)'):'')+' · lần này: hỏi '+PH.hoi+', lưu '+PH.luu+', từ chối '+PH.tc+(PH.ly?' ('+PH.ly+')':'')+' · trang mở '+LAN+' lần/5 giây, khung tải '+PH.kt+' lần · '+Math.round((Date.now()-T0)/1000)+'s'}
+  else{b.style.cssText='position:fixed;right:6px;bottom:calc(2px + env(safe-area-inset-bottom));z-index:80;color:rgba(255,255,255,.55);background:rgba(0,0,0,.18);font:9.5px/1.3 ui-monospace,Menlo,monospace;border-radius:6px;padding:1px 5px;pointer-events:none';
+    var p=function(n){return (n<10?'0':'')+n},d=K.t?new Date(K.t):null;
+    b.textContent='v6 '+(/thu/.test(location.pathname)?'T':'I')+(sa?'A':'B')+' G'+(LG?1:0)+' M'+(L.ma?1:0)+' P'+(L.tk?1:0)+' D'+(IDBok===false?'x':IDBL&&IDBL.ma?1:0)+' S'+(x&&x.s?1:0)+' L'+(d?p(d.getHours())+p(d.getMinutes())+(K.m?1:0)+(K.ok?'':'x'):'-')+' H'+PH.hoi+' U'+PH.luu+' R'+PH.tc+ly+' N'+LAN+' K'+PH.kt+' '+Math.round((Date.now()-T0)/1000)+'s'}
+  b.hidden=false;clearTimeout(ktHen);if(!luon)ktHen=setTimeout(function(){b.hidden=true},15000)}
+var q0=new URLSearchParams(location.search),KTL=q0.get('kiemtra')==='1';
 window.addEventListener('message',function(e){
-  var f=document.getElementById('khung');if(!f||!e.source||!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin))return;
-  var ok=false;try{var w=e.source;for(var i=0;i<4&&w&&!ok;i++){ok=w===f.contentWindow;if(w===w.parent)break;w=w.parent}}catch(x){}if(!ok)return;
-  var d=e.data;if(!d||d.hm2one!==1)return;var L=docL();
-  if(d.lenh==='hoi'){e.source.postMessage({hm2one:1,lenh:'tra',ma:L.ma||'',tk:L.tk||'',intro:L.intro?1:0},e.origin);return}
-  if(d.lenh==='luu'){if(typeof d.ma==='string')L.ma=d.ma.replace(/\D/g,'').slice(0,9);if(typeof d.tk==='string')L.tk=d.tk.slice(0,300);if(d.intro)L.intro=1;if(L.ma)L.da=1;ghiL(L)}
+  var d=e.data;if(!d||d.hm2one!==1)return;
+  var f=document.getElementById('khung');if(!f||!e.source){PH.tc++;PH.ly='chưa có khung';return}
+  if(!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)){PH.tc++;PH.ly='nguồn '+String(e.origin).replace(/^https?:\/\//,'').replace(/^[a-z0-9-]+\.(?=googleusercontent)/,'*.').slice(0,40);veKT(KTL);return}
+  var ok=false;try{var w=e.source;for(var i=0;i<4&&w&&!ok;i++){ok=w===f.contentWindow;if(w===w.parent)break;w=w.parent}}catch(x){}if(!ok){PH.tc++;PH.ly='không thuộc khung';veKT(KTL);return}
+  var L=docL();
+  if(d.lenh==='hoi'){PH.hoi++;var o={hm2one:1,lenh:'tra',ma:L.ma||'',tk:L.tk||'',intro:L.intro?1:0},sn=L.ma&&L.tk?snDoc():null;if(sn&&sn.ma===L.ma&&typeof sn.s==='string')o.s=sn.s;e.source.postMessage(o,e.origin);if(KTL||!L.ma||L.du||LAN>1)veKT(KTL);return}
+  if(d.lenh==='snap'){if(L.ma&&L.tk&&String(d.ma)===L.ma&&typeof d.s==='string'&&d.s.length<450000){try{localStorage.setItem(KS,JSON.stringify({ma:L.ma,s:d.s,t:Date.now()}))}catch(x){snXoa()}}return}
+  if(d.lenh==='luu'){PH.luu++;var ma0=L.ma||'';if(typeof d.ma==='string')L.ma=d.ma.replace(/\D/g,'').slice(0,9);if(typeof d.tk==='string')L.tk=d.tk.slice(0,300);if(d.intro)L.intro=1;if(L.ma)L.da=1;if(!L.ma||L.ma!==ma0||(typeof d.tk==='string'&&!d.tk))snXoa();var g=ghiL(L);ktGhi({t:Date.now(),m:L.ma?1:0,ok:g?1:0});if(KTL)veKT(1)}
 });
 var sa=window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;
 function moApp(){if(document.getElementById('khung'))return false;
@@ -69,8 +95,10 @@ function moApp(){if(document.getElementById('khung'))return false;
   ['mDuoi','mTren'].forEach(function(i){var e=document.getElementById(i);if(e)e.hidden=true});
   var f=document.createElement('iframe');f.id='khung';f.title='HM2 ONE';
   f.setAttribute('allow','web-share; clipboard-write; clipboard-read; fullscreen; camera; microphone; geolocation; autoplay');
-  f.setAttribute('allowfullscreen','');f.src=u;f.onload=function(){c.hidden=true};document.body.appendChild(f);return false}
+  f.setAttribute('allowfullscreen','');f.src=u;f.onload=function(){c.hidden=true;PH.kt++};document.body.appendChild(f);return false}
 if(sa||q0.get('mo')==='1'||(docL().da&&!q0.get('hd'))){moApp();}
+idbDoc(function(o){IDBL=o;if(o&&o.ma&&!document.getElementById('khung')&&!q0.get('hd'))moApp()});
+setTimeout(function(){if(document.getElementById('khung')&&(KTL||!PH.hoi))veKT(KTL)},6000);
 var q=new URLSearchParams(location.search),ua=navigator.userAgent,gia=q.get('gia')||'';
 var ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),adr=/Android/i.test(ua);
 var app=/Zalo|FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|TikTok|musical_ly|; wv\)/i.test(ua);
@@ -103,7 +131,7 @@ function xong(){ve('<div class="ok">✅ Đã thêm HM2 ONE. Lần sau bạn mở
 function chay(){if(sa||(docL().da&&!q0.get('hd')))return;if(hd==='ios')iosHuong();else if(hd==='android')adrHuong();else ve('<div class="s"><b class="t">Đưa ra màn hình chính</b>iPhone (Safari): bấm nút Chia sẻ → Thêm vào MH chính → Thêm.<br>Android (Chrome): bấm ⋮ → Thêm vào màn hình chính.</div>')}
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;if(hd==='android'||(!ios&&!hd))adrHuong()});
 window.addEventListener('appinstalled',xong);
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}
 chay();
 </script>
 </body></html>
