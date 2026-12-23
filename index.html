@@ -68,7 +68,8 @@ function ktGhi(o){var K=kt();for(var k in o)K[k]=o[k];try{localStorage.setItem(K
 var LAN=(function(){var K=kt(),a=(K.lan||[]).filter(function(t){return T0-t<60000});a.push(T0);ktGhi({lan:a.slice(-6)});return a.filter(function(t){return T0-t<5000}).length})();
 function gio(t){if(!t)return 'chưa có';var d=new Date(t),p=function(n){return (n<10?'0':'')+n};return p(d.getHours())+':'+p(d.getMinutes())+' '+p(d.getDate())+'/'+p(d.getMonth()+1)}
 var ktHen=0;
-function veKT(luon){var b=document.getElementById('ktCN');if(!b){b=document.createElement('div');b.id='ktCN';document.body.appendChild(b)}
+function veKT(luon){if(!KTL)return; /* v6.1 (23/12/2026): bỏ dòng mã nhỏ v6 ở góc màn hình theo yêu cầu; dòng kiểm tra chỉ hiện khi mở kèm ?kiemtra=1 */
+  var b=document.getElementById('ktCN');if(!b){b=document.createElement('div');b.id='ktCN';document.body.appendChild(b)}
   var L={};try{L=JSON.parse(localStorage.getItem(KL)||'null')||{}}catch(e){}var K=kt(),x=snDoc(),ly={'chưa có khung':'c','không thuộc khung':'k'}[PH.ly]||(PH.ly?'n':'');
   if(KTL){b.style.cssText='position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:80;background:rgba(10,20,50,.82);color:#fff;font:11.5px/1.45 -apple-system,system-ui,sans-serif;border-radius:10px;padding:7px 10px;pointer-events:none;text-align:left';
     b.textContent='Kiểm tra cầu nối v6 · '+(sa?'mở dạng app':'mở trong trình duyệt')+' · bộ nhớ: '+(LG?'ghi được':'LỖI')+', '+(L.ma?'có MSTV':'không MSTV')+(L.tk?', có phiên':'')+' · dự phòng: '+(IDBok===false?'LỖI':IDBL&&IDBL.ma?'có MSTV':'trống')+' · bản sao số: '+(x&&x.s?Math.round(x.s.length/1024)+'KB '+gio(x.t):'chưa có')+' · lưu gần nhất: '+gio(K.t)+(K.t?(K.m?' (có MSTV':' (không MSTV')+(K.ok?')':', ghi lỗi)'):'')+' · lần này: hỏi '+PH.hoi+', lưu '+PH.luu+', từ chối '+PH.tc+(PH.ly?' ('+PH.ly+')':'')+' · trang mở '+LAN+' lần/5 giây, khung tải '+PH.kt+' lần · '+Math.round((Date.now()-T0)/1000)+'s'}
