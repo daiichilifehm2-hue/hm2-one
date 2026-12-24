@@ -128,6 +128,7 @@ window.addEventListener('message',function(e){
   if(!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)){PH.tc++;PH.ly='nguồn '+String(e.origin).replace(/^https?:\/\//,'').replace(/^[a-z0-9-]+\.(?=googleusercontent)/,'*.').slice(0,40);veKT(KTL);return}
   var ok=false;try{var w=e.source;for(var i=0;i<4&&w&&!ok;i++){ok=w===f.contentWindow;if(w===w.parent)break;w=w.parent}}catch(x){}if(!ok){PH.tc++;PH.ly='không thuộc khung';veKT(KTL);return}
   var L=docL();
+  if(d.lenh==='hoi'||d.lenh==='moi')dnXong();
   if(d.lenh==='hoi'){PH.hoi++;var o={hm2one:1,lenh:'tra',ma:L.ma||'',tk:L.tk||'',intro:L.intro?1:0},sn=L.ma&&L.tk?snDoc():null;if(sn&&sn.ma===L.ma&&typeof sn.s==='string')o.s=sn.s;if(L.ma&&L.tk&&KHO&&KHO.ma===L.ma)o.kho=KHO.k;voCu();e.source.postMessage(o,e.origin);if(KTL||!L.ma||L.du||LAN>1)veKT(KTL);return}
   if(d.lenh==='moi'){MOI=true;return}
   if(d.lenh==='san')return voXong(d,e);
@@ -138,13 +139,19 @@ window.addEventListener('message',function(e){
   if(d.lenh==='luu'){PH.luu++;var ma0=L.ma||'';if(typeof d.ma==='string')L.ma=d.ma.replace(/\D/g,'').slice(0,9);if(typeof d.tk==='string')L.tk=d.tk.slice(0,300);if(d.intro)L.intro=1;if(L.ma)L.da=1;if(!L.ma||L.ma!==ma0||(typeof d.tk==='string'&&!d.tk)){snXoa();voXoa()}voCu();var g=ghiL(L);ktGhi({t:Date.now(),m:L.ma?1:0,ok:g?1:0});if(KTL)veKT(1)}
 });
 var sa=window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;
+/* v8 (24/12/2026): Google quá tải thì trang app không mở được mà không báo lại. App chạy được sẽ tự gửi tin 'moi' hoặc 'hoi'. Khung đã tải mà 10 giây chưa có tin nào thì hiện nút Tải lại, 20 đến 28 giây thì tự tải lại khung, tối đa 3 lần. */
+var DN=0,DNH=[];
+function dnCho(f,u){DNH.forEach(clearTimeout);DNH=[];if(MOI||PH.hoi||SAN)return;
+  DNH.push(setTimeout(function(){if(!MOI&&!PH.hoi&&!SAN)voNoi('Đang có nhiều người mở app, bạn chờ chút nhé.',1)},10000));
+  if(DN<3)DNH.push(setTimeout(function(){if(MOI||PH.hoi||SAN)return;DN++;f.src=u+'&lan='+DN},20000+Math.random()*8000))}
+function dnXong(){if(!DNH.length)return;DNH.forEach(clearTimeout);DNH=[];var e=document.getElementById('voN');if(e&&!VOH)e.remove()}
 function moApp(){if(document.getElementById('khung'))return false;
   var u=A,t=new URLSearchParams(location.search).get('thu');if(t&&/^[a-z]+$/.test(t))u+='&thu='+t;
   var c=document.getElementById('cho');c.hidden=false;document.body.classList.add('mo');
   ['mDuoi','mTren'].forEach(function(i){var e=document.getElementById(i);if(e)e.hidden=true});
   var f=document.createElement('iframe');f.id='khung';f.title='HM2 ONE';
   f.setAttribute('allow','web-share; clipboard-write; clipboard-read; fullscreen; camera; microphone; geolocation; autoplay');
-  f.setAttribute('allowfullscreen','');f.src=u;f.onload=function(){c.hidden=true;PH.kt++};document.body.appendChild(f);if(VO)voVe(VO);return false}
+  f.setAttribute('allowfullscreen','');f.src=u;f.onload=function(){c.hidden=true;PH.kt++;dnCho(f,u)};document.body.appendChild(f);if(VO)voVe(VO);return false}
 if(sa||q0.get('mo')==='1'||(docL().da&&!q0.get('hd'))){moApp();}
 idbDoc(function(o){IDBL=o;if(o&&o.ma&&!document.getElementById('khung')&&!q0.get('hd'))moApp()});
 setTimeout(function(){if(document.getElementById('khung')&&(KTL||!PH.hoi))veKT(KTL)},6000);
