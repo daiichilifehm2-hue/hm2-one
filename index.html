@@ -10,6 +10,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.onload=null;this.media='all'">
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;font-family:-apple-system,system-ui,sans-serif;background:linear-gradient(180deg,#55bef9,#1e5fe1);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center}
@@ -34,9 +36,16 @@ p{opacity:.92;line-height:1.5;font-size:15px;margin:6px 0}
 .mui.tren{animation-name:nhun2}@keyframes nhun2{50%{transform:translateY(-6px)}}
 [hidden]{display:none!important}
 #khung{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:50;background:linear-gradient(180deg,#1e5fe1,#0d3aa8)}
-#cho{position:fixed;inset:0;z-index:49;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,#55bef9,#1e5fe1);font-size:16px}
+#cho{position:fixed;inset:0;z-index:55;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,#55bef9,#1e5fe1);font-size:16px}
 #cho img{width:84px;height:84px;border-radius:22px;background:#fff;margin-bottom:14px}
 body.mo{overflow:hidden;background:#1e5fe1}
+#vo{position:fixed;inset:0;z-index:60;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#eef3fb;text-align:left;color:#0d1b3a}
+#voT{position:fixed;left:0;right:0;top:0;height:3px;z-index:62;overflow:hidden;background:rgba(255,255,255,.35);pointer-events:none}
+#voT i{position:absolute;top:0;bottom:0;width:38%;background:#ffd84d;border-radius:3px;animation:voC 1.15s ease-in-out infinite}
+@keyframes voC{0%{left:-40%}100%{left:102%}}
+#voP{position:fixed;left:max(16px,calc(50% - 224px));bottom:calc(98px + env(safe-area-inset-bottom));z-index:61;background:rgba(13,27,58,.86);color:#fff;border-radius:999px;padding:5px 12px;font-size:12px;pointer-events:none}
+#voN{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom));z-index:62;background:rgba(13,27,58,.94);color:#fff;border-radius:14px;padding:10px 16px;font-size:14px;max-width:86%;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+#voN button{border:0;background:#ffd84d;color:#0d1b3a;font:inherit;font-weight:700;border-radius:10px;padding:5px 12px;margin-left:8px}
 </style></head><body><div class="c">
 <img class="lg" src="apple-touch-icon.png?v=2" alt="HM2 ONE" onerror="if(!this.dataset.l){this.dataset.l=1;this.src='icon-192.png?v=2'}">
 <h1>HM2 ONE</h1>
@@ -54,10 +63,44 @@ var A=document.getElementById('go').href;
    1) Nhớ dự phòng trong IndexedDB của chính trang này (chỉ nằm trên máy, không gửi đi đâu): bộ nhớ chính mất thì lấy lại từ đây.
    2) Dòng kiểm tra ngắn ở đáy màn hình, không lộ MSTV, PIN hay phiên: hiện khi app hỏi mà trang không nhớ gì, khi phải lấy từ bản dự phòng, khi app không liên lạc được sau 6 giây, khi trang bị mở 2 lần liền, hoặc khi mở kèm ?kiemtra=1. Tự ẩn sau 15 giây. */
 /* v6 (23/12/2026): thêm giữ bản sao số trang chủ của người đang đăng nhập (hm2one_snap, chỉ trên máy) để app mở là thấy số ngay; Đổi người hoặc hết phiên thì xoá. */
-var KS='hm2one_snap',KL='hm2one_luu',KC='hm2one_kt',LG=true,PH={hoi:0,luu:0,tc:0,ly:'',kt:0},T0=Date.now(),IDB=null,IDBL=null,IDBok=null;
+/* v7 (24/12/2026): mở là thấy trang chủ ngay. Trong lúc Google tải app (vài giây), hiện "bản chụp" trang chủ của lần mở trước (chữ và hình, không có mã chạy), dòng Cập nhật lúc giữ giờ cũ và có nhãn "Đang lấy số mới…". App thật vẽ xong thì thay vào đúng chỗ đang cuộn; chạm một mục trong lúc chờ thì app mở đúng mục đó. Giữ thêm "kho nhớ" của khung app vì iPhone xoá bộ nhớ khung mỗi lần đóng. Bản chụp và kho nằm trong IndexedDB của trang này, chỉ trên máy; Đổi người hoặc hết phiên thì xoá. App bản cũ không gửi gì thì trang chạy y như v6.1. */
+var KV='hm2one_vo',KS='hm2one_snap',KL='hm2one_luu',KC='hm2one_kt',LG=true,PH={hoi:0,luu:0,tc:0,ly:'',kt:0},T0=Date.now(),IDB=null,IDBL=null,IDBok=null;
 function idbMo(cb){if(IDB)return cb(IDB);try{var r=indexedDB.open('hm2one',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv')};r.onsuccess=function(){IDB=r.result;cb(IDB)};r.onerror=function(){IDBok=false;cb(null)}}catch(e){IDBok=false;cb(null)}}
 function idbDoc(cb){idbMo(function(db){if(!db)return cb(null);try{var q=db.transaction('kv','readonly').objectStore('kv').get('luu');q.onsuccess=function(){IDBok=true;cb(q.result||null)};q.onerror=function(){IDBok=false;cb(null)}}catch(e){IDBok=false;cb(null)}})}
 function idbGhi(L){var o={ma:L.ma||'',tk:L.tk||'',intro:L.intro?1:0,t:Date.now()};idbMo(function(db){if(!db)return;try{var tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(o,'luu');tx.oncomplete=function(){IDBok=true;IDBL=o};tx.onerror=function(){IDBok=false}}catch(e){IDBok=false}})}
+function kvDoc(k,cb){idbMo(function(db){if(!db)return cb(null);try{var q=db.transaction('kv','readonly').objectStore('kv').get(k);q.onsuccess=function(){cb(q.result||null)};q.onerror=function(){cb(null)}}catch(e){cb(null)}})}
+function kvGhi(k,o){idbMo(function(db){if(!db)return;try{db.transaction('kv','readwrite').objectStore('kv').put(o,k)}catch(e){}})}
+/* bản chụp để trong localStorage (đọc được ngay, không chờ); quá lớn hoặc hết chỗ thì để trong IndexedDB */
+function voGhi(o){var s=JSON.stringify(o);try{if(s.length>1800000)throw 0;localStorage.setItem(KV,s);kvGhi('vo',null)}catch(e){try{localStorage.removeItem(KV)}catch(x){}kvGhi('vo',o)}}
+function voDoc(){try{return JSON.parse(localStorage.getItem(KV)||'null')}catch(e){return null}}
+function voXoa(){VO=KHO=null;try{localStorage.removeItem(KV)}catch(e){}idbMo(function(db){if(!db)return;try{var t=db.transaction('kv','readwrite').objectStore('kv');t.delete('vo');t.delete('kho')}catch(e){}});voBo()}
+var VO=null,KHO=null,VOH=null,VOS=null,VODI='',SAN=false,MOI=false,VOHEN=[];
+function ngayVN(){var d=new Date(Date.now()+7*36e5);return {d:d.toISOString().slice(0,10),t:d.getUTCMonth()+1,h:d.getUTCHours()}}
+function voBo(){VOHEN.forEach(clearTimeout);VOHEN=[];VOH=VOS=null;['vo','voT','voP','voN'].forEach(function(i){var e=document.getElementById(i);if(e)e.remove()})}
+function voNoi(t,nut){var e=document.getElementById('voN');if(!e){e=document.createElement('div');e.id='voN';document.body.appendChild(e)}e.textContent=t;clearTimeout(voNoi.h);
+  if(nut){var b=document.createElement('button');b.type='button';b.textContent='Tải lại';b.onclick=function(){location.reload()};e.appendChild(b)}else voNoi.h=setTimeout(function(){e.remove()},2500)}
+/* chỉ giữ chữ, hình, kiểu dáng: bỏ mọi mã chạy và mọi địa chỉ bên ngoài */
+function voSach(h){var D=new DOMParser().parseFromString(h,'text/html');[].forEach.call(D.querySelectorAll('script,style,iframe,object,embed,link,meta,base,form,template,noscript,foreignObject'),function(e){e.remove()});
+  [].forEach.call(D.body.querySelectorAll('*'),function(e){[].slice.call(e.attributes).forEach(function(a){var n=a.name.toLowerCase(),v=a.value;
+    if(/^on/.test(n)||n==='srcdoc'||n==='srcset'||n==='action'||n==='formaction'||n==='ping')e.removeAttribute(a.name);
+    else if((n==='src'&&!/^data:image\//i.test(v))||((n==='href'||n==='xlink:href')&&!/^#/.test(v)))e.removeAttribute(a.name);
+    else if(n==='style'&&/url\(\s*(?!["']?data:image\/)/i.test(v))e.removeAttribute(a.name)})});return D.body}
+function voCss(c){return String(c||'').replace(/@import[^;]*;/gi,'').replace(/url\(\s*(?!["']?(?:data:|#))[^)]*\)/gi,'none').replace(/(^|[}{,]\s*)(?:html|body)(?=[\s.{:,>#\[])/g,'$1.vob')}
+function voVe(o){var L=docL(),n=ngayVN();if(SAN||VOH||!o||!o.h||!L.ma||!L.tk||o.ma!==L.ma||Number(o.th)!==n.t||!document.body.attachShadow||!document.getElementById('khung'))return;
+  try{var H=document.createElement('div');H.id='vo';var S=H.attachShadow({mode:'open'}),st=document.createElement('style'),B=document.createElement('div'),K=document.createElement('div'),x=voSach(o.h);st.textContent=voCss(o.c);B.className='vob '+String(o.b||'').replace(/[^\w\s-]/g,'');
+    K.className='app';B.appendChild(K);while(x.firstChild)K.appendChild(document.importNode(x.removeChild(x.firstChild),true));S.appendChild(st);S.appendChild(B);
+    var q=function(i){return S.getElementById(i)},e=q('hi');if(e)e.textContent=n.h<11?'Chào buổi sáng,':n.h<14?'Chào buổi trưa,':n.h<18?'Chào buổi chiều,':'Chào buổi tối,';
+    if(o.ng!==n.d){e=q('viec');if(e)e.innerHTML='<div class="vtrong">Đang tải việc…</div>';e=q('viecN');if(e)e.textContent='';[].forEach.call(S.querySelectorAll('.bsp2'),function(z){z.textContent=''})}
+    B.addEventListener('click',function(ev){var t=ev.target&&ev.target.closest?ev.target:null;if(!t)return;ev.preventDefault();var d=t.closest('[data-di]');
+      if(d){VODI=d.getAttribute('data-di');voNoi('Đang mở…')}else if(t.closest('button,a,.bsc,.card'))voNoi('Đang lấy số mới, bạn chờ chút nhé')});
+    document.body.appendChild(H);var T=document.createElement('div');T.id='voT';T.innerHTML='<i></i>';document.body.appendChild(T);var P=document.createElement('div');P.id='voP';P.textContent='Đang lấy số mới…';document.body.appendChild(P);VOH=H;VOS=S;document.getElementById('cho').hidden=true;PH.vo=Math.round(performance.now());
+    VOHEN.push(setTimeout(function(){if(VOH&&!SAN)voNoi('Mạng chậm, đang hiện số lần trước.',1)},15000))}catch(er){voBo()}}
+/* app thật đã vẽ xong: chuyển chỗ cuộn và mục đã chạm sang app rồi bỏ bản chụp */
+function voXong(d,e){if(SAN&&!VOH)return;SAN=true;document.getElementById('cho').hidden=true;PH.san=Math.round(performance.now());if(!VOH||d.v==='login')return voBo();
+  try{e.source.postMessage({hm2one:1,lenh:'vao',di:VODI,y:VOH.scrollTop},e.origin)}catch(x){}VODI='';VOHEN.push(setTimeout(voBo,400))}
+/* app bản cũ không báo "đã vẽ xong": bỏ bản chụp sau 2,5 giây kể từ khi app chạy */
+function voCu(){if(!MOI&&VOH&&!voCu.h){voCu.h=setTimeout(function(){if(!MOI)voBo()},2500);VOHEN.push(voCu.h)}}
+VO=voDoc();if(!VO)kvDoc('vo',function(o){VO=o;voVe(o)});kvDoc('kho',function(o){KHO=o});
 function docL(){var L={};try{L=JSON.parse(localStorage.getItem(KL)||'null')||{}}catch(e){LG=false}
   if(!L.ma&&IDBL&&IDBL.ma){L.ma=IDBL.ma;L.tk=IDBL.tk||'';if(IDBL.intro)L.intro=1;L.da=1;L.du=1}return L}
 function ghiL(L){var s,ok=true;delete L.du;try{s=JSON.stringify(L);localStorage.setItem(KL,s);ok=localStorage.getItem(KL)===s}catch(e){ok=false}LG=ok;idbGhi(L);return ok}
@@ -72,7 +115,7 @@ function veKT(luon){if(!KTL)return; /* v6.1 (23/12/2026): bỏ dòng mã nhỏ v
   var b=document.getElementById('ktCN');if(!b){b=document.createElement('div');b.id='ktCN';document.body.appendChild(b)}
   var L={};try{L=JSON.parse(localStorage.getItem(KL)||'null')||{}}catch(e){}var K=kt(),x=snDoc(),ly={'chưa có khung':'c','không thuộc khung':'k'}[PH.ly]||(PH.ly?'n':'');
   if(KTL){b.style.cssText='position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:80;background:rgba(10,20,50,.82);color:#fff;font:11.5px/1.45 -apple-system,system-ui,sans-serif;border-radius:10px;padding:7px 10px;pointer-events:none;text-align:left';
-    b.textContent='Kiểm tra cầu nối v6 · '+(sa?'mở dạng app':'mở trong trình duyệt')+' · bộ nhớ: '+(LG?'ghi được':'LỖI')+', '+(L.ma?'có MSTV':'không MSTV')+(L.tk?', có phiên':'')+' · dự phòng: '+(IDBok===false?'LỖI':IDBL&&IDBL.ma?'có MSTV':'trống')+' · bản sao số: '+(x&&x.s?Math.round(x.s.length/1024)+'KB '+gio(x.t):'chưa có')+' · lưu gần nhất: '+gio(K.t)+(K.t?(K.m?' (có MSTV':' (không MSTV')+(K.ok?')':', ghi lỗi)'):'')+' · lần này: hỏi '+PH.hoi+', lưu '+PH.luu+', từ chối '+PH.tc+(PH.ly?' ('+PH.ly+')':'')+' · trang mở '+LAN+' lần/5 giây, khung tải '+PH.kt+' lần · '+Math.round((Date.now()-T0)/1000)+'s'}
+    b.textContent='Kiểm tra cầu nối v7 · '+(sa?'mở dạng app':'mở trong trình duyệt')+' · bộ nhớ: '+(LG?'ghi được':'LỖI')+', '+(L.ma?'có MSTV':'không MSTV')+(L.tk?', có phiên':'')+' · dự phòng: '+(IDBok===false?'LỖI':IDBL&&IDBL.ma?'có MSTV':'trống')+' · bản sao số: '+(x&&x.s?Math.round(x.s.length/1024)+'KB '+gio(x.t):'chưa có')+' · lưu gần nhất: '+gio(K.t)+(K.t?(K.m?' (có MSTV':' (không MSTV')+(K.ok?')':', ghi lỗi)'):'')+' · lần này: hỏi '+PH.hoi+', lưu '+PH.luu+', từ chối '+PH.tc+(PH.ly?' ('+PH.ly+')':'')+' · trang mở '+LAN+' lần/5 giây, khung tải '+PH.kt+' lần · bản chụp hiện '+(PH.vo||'-')+' ms, app vẽ xong '+(PH.san||'-')+' ms · '+Math.round((Date.now()-T0)/1000)+'s'}
   else{b.style.cssText='position:fixed;right:6px;bottom:calc(2px + env(safe-area-inset-bottom));z-index:80;color:rgba(255,255,255,.55);background:rgba(0,0,0,.18);font:9.5px/1.3 ui-monospace,Menlo,monospace;border-radius:6px;padding:1px 5px;pointer-events:none';
     var p=function(n){return (n<10?'0':'')+n},d=K.t?new Date(K.t):null;
     b.textContent='v6 '+(/thu/.test(location.pathname)?'T':'I')+(sa?'A':'B')+' G'+(LG?1:0)+' M'+(L.ma?1:0)+' P'+(L.tk?1:0)+' D'+(IDBok===false?'x':IDBL&&IDBL.ma?1:0)+' S'+(x&&x.s?1:0)+' L'+(d?p(d.getHours())+p(d.getMinutes())+(K.m?1:0)+(K.ok?'':'x'):'-')+' H'+PH.hoi+' U'+PH.luu+' R'+PH.tc+ly+' N'+LAN+' K'+PH.kt+' '+Math.round((Date.now()-T0)/1000)+'s'}
@@ -84,9 +127,14 @@ window.addEventListener('message',function(e){
   if(!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)){PH.tc++;PH.ly='nguồn '+String(e.origin).replace(/^https?:\/\//,'').replace(/^[a-z0-9-]+\.(?=googleusercontent)/,'*.').slice(0,40);veKT(KTL);return}
   var ok=false;try{var w=e.source;for(var i=0;i<4&&w&&!ok;i++){ok=w===f.contentWindow;if(w===w.parent)break;w=w.parent}}catch(x){}if(!ok){PH.tc++;PH.ly='không thuộc khung';veKT(KTL);return}
   var L=docL();
-  if(d.lenh==='hoi'){PH.hoi++;var o={hm2one:1,lenh:'tra',ma:L.ma||'',tk:L.tk||'',intro:L.intro?1:0},sn=L.ma&&L.tk?snDoc():null;if(sn&&sn.ma===L.ma&&typeof sn.s==='string')o.s=sn.s;e.source.postMessage(o,e.origin);if(KTL||!L.ma||L.du||LAN>1)veKT(KTL);return}
+  if(d.lenh==='hoi'){PH.hoi++;var o={hm2one:1,lenh:'tra',ma:L.ma||'',tk:L.tk||'',intro:L.intro?1:0},sn=L.ma&&L.tk?snDoc():null;if(sn&&sn.ma===L.ma&&typeof sn.s==='string')o.s=sn.s;if(L.ma&&L.tk&&KHO&&KHO.ma===L.ma)o.kho=KHO.k;voCu();e.source.postMessage(o,e.origin);if(KTL||!L.ma||L.du||LAN>1)veKT(KTL);return}
+  if(d.lenh==='moi'){MOI=true;return}
+  if(d.lenh==='san')return voXong(d,e);
+  if(d.lenh==='hien'){setTimeout(voBo,40);return}
+  if(d.lenh==='vo'){if(L.ma&&L.tk&&String(d.ma)===L.ma&&typeof d.h==='string'&&typeof d.c==='string'&&d.h.length<2700000)voGhi({ma:L.ma,h:d.h,c:d.c,b:String(d.b||''),th:Number(d.th)||0,ng:String(d.ng||''),t:Date.now()});return}
+  if(d.lenh==='kho'){if(L.ma&&L.tk&&String(d.ma)===L.ma&&d.k&&typeof d.k==='object'){KHO={ma:L.ma,k:d.k,t:Date.now()};kvGhi('kho',KHO)}return}
   if(d.lenh==='snap'){if(L.ma&&L.tk&&String(d.ma)===L.ma&&typeof d.s==='string'&&d.s.length<450000){try{localStorage.setItem(KS,JSON.stringify({ma:L.ma,s:d.s,t:Date.now()}))}catch(x){snXoa()}}return}
-  if(d.lenh==='luu'){PH.luu++;var ma0=L.ma||'';if(typeof d.ma==='string')L.ma=d.ma.replace(/\D/g,'').slice(0,9);if(typeof d.tk==='string')L.tk=d.tk.slice(0,300);if(d.intro)L.intro=1;if(L.ma)L.da=1;if(!L.ma||L.ma!==ma0||(typeof d.tk==='string'&&!d.tk))snXoa();var g=ghiL(L);ktGhi({t:Date.now(),m:L.ma?1:0,ok:g?1:0});if(KTL)veKT(1)}
+  if(d.lenh==='luu'){PH.luu++;var ma0=L.ma||'';if(typeof d.ma==='string')L.ma=d.ma.replace(/\D/g,'').slice(0,9);if(typeof d.tk==='string')L.tk=d.tk.slice(0,300);if(d.intro)L.intro=1;if(L.ma)L.da=1;if(!L.ma||L.ma!==ma0||(typeof d.tk==='string'&&!d.tk)){snXoa();voXoa()}voCu();var g=ghiL(L);ktGhi({t:Date.now(),m:L.ma?1:0,ok:g?1:0});if(KTL)veKT(1)}
 });
 var sa=window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;
 function moApp(){if(document.getElementById('khung'))return false;
@@ -95,7 +143,7 @@ function moApp(){if(document.getElementById('khung'))return false;
   ['mDuoi','mTren'].forEach(function(i){var e=document.getElementById(i);if(e)e.hidden=true});
   var f=document.createElement('iframe');f.id='khung';f.title='HM2 ONE';
   f.setAttribute('allow','web-share; clipboard-write; clipboard-read; fullscreen; camera; microphone; geolocation; autoplay');
-  f.setAttribute('allowfullscreen','');f.src=u;f.onload=function(){c.hidden=true;PH.kt++};document.body.appendChild(f);return false}
+  f.setAttribute('allowfullscreen','');f.src=u;f.onload=function(){c.hidden=true;PH.kt++};document.body.appendChild(f);if(VO)voVe(VO);return false}
 if(sa||q0.get('mo')==='1'||docL().da){moApp();}
 idbDoc(function(o){IDBL=o;if(o&&o.ma&&!document.getElementById('khung'))moApp()});
 setTimeout(function(){if(document.getElementById('khung')&&(KTL||!PH.hoi))veKT(KTL)},6000);
